@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.16)
+project(globalmenu VERSION 6.8.4 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_INCLUDE_CURRENT_DIR ON)
+set(BUILD_SHARED_LIBS ON)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/out)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/out)
+set(QT_MAJOR_VERSION 6)
+option(BUILD_APPLET "build appmenu applet" OFF)
+
+find_package(ECM REQUIRED NO_MODULE)
+list(APPEND CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+include(ECMQtDeclareLoggingCategory)
+include(KDEInstallDirs)
+
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets DBus Quick)
+find_package(KF6 REQUIRED COMPONENTS CoreAddons Config DBusAddons WindowSystem Crash I18n)
+find_package(Plasma REQUIRED)
+find_package(LibTaskManager REQUIRED)
+find_package(XCB REQUIRED COMPONENTS XCB)
+
+include_directories(${CMAKE_SOURCE_DIR})
+
+add_subdirectory(gmenu-dbusmenu-proxy)
+add_subdirectory(libdbusmenuqt)
+if(BUILD_APPLET)
+  add_subdirectory(applets/appmenu)
+endif()

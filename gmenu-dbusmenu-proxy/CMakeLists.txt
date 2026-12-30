@@ -1,0 +1,38 @@
+file(GLOB _qtgui_priv "/usr/include/qt6/QtGui/*/QtGui")
+list(GET _qtgui_priv 0 _QT_GUI_PRIV)
+file(GLOB _qtcore_priv "/usr/include/qt6/QtCore/*")
+list(GET _qtcore_priv 0 _QT_CORE_PRIV)
+
+add_definitions(-DQT_NO_CAST_TO_ASCII -DQT_NO_CAST_FROM_ASCII -DQT_NO_CAST_FROM_BYTEARRAY)
+
+set(GMENU_DBUSMENU_PROXY_SRCS
+    main.cpp
+    menuproxy.cpp menuproxy.h
+    window.cpp
+    menu.cpp
+    actions.cpp actions.h
+    gdbusmenutypes_p.cpp
+    icons.cpp icons.h
+    utils.cpp utils.h
+    ../libdbusmenuqt/dbusmenutypes_p.cpp
+)
+
+qt_add_dbus_adaptor(GMENU_DBUSMENU_PROXY_SRCS ../libdbusmenuqt/com.canonical.dbusmenu.xml window.h Window)
+
+set_source_files_properties(org.gtk.Actions.xml PROPERTIES NO_NAMESPACE true INCLUDE "gdbusmenutypes_p.h")
+qt_add_dbus_interface(GMENU_DBUSMENU_PROXY_SRCS org.gtk.Actions.xml gtkactions_interface)
+set_source_files_properties(org.gtk.Menus.xml PROPERTIES NO_NAMESPACE true INCLUDE "gdbusmenutypes_p.h")
+qt_add_dbus_interface(GMENU_DBUSMENU_PROXY_SRCS org.gtk.Menus.xml gtkmenus_interface)
+
+ecm_qt_declare_logging_category(GMENU_DBUSMENU_PROXY_SRCS HEADER debug.h
+    IDENTIFIER DBUSMENUPROXY CATEGORY_NAME kde.dbusmenuproxy
+    DEFAULT_SEVERITY Info DESCRIPTION "Gmenu dbusmenu proxy")
+
+add_executable(gmenudbusmenuproxy ${GMENU_DBUSMENU_PROXY_SRCS})
+target_include_directories(gmenudbusmenuproxy PRIVATE
+    ${_QT_GUI_PRIV}
+    ${_QT_CORE_PRIV}
+    ${CMAKE_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_SOURCE_DIR}/libdbusmenuqt)
+target_link_libraries(gmenudbusmenuproxy PRIVATE
+    Qt::Core Qt::DBus
+    KF6::CoreAddons KF6::ConfigCore KF6::DBusAddons KF6::WindowSystem KF6::Crash XCB::XCB)
